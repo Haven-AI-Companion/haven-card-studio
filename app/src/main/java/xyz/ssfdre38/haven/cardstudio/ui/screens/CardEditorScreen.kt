@@ -77,12 +77,26 @@ fun CardEditorScreen(
     val isGenerating by viewModel.isGenerating.collectAsState()
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Basic Info", "Personality & Story", "Greetings", "Haven Spec", "AI Studio")
+    val tabs = listOf("Basic Info", "Personality & Story", "Greetings", "Haven Spec", "Voice Studio", "Outfit Gallery", "Lorebook", "AI Studio")
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         uri?.let { viewModel.loadCardFromUri(context, it) }
+    }
+
+    val saveLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("image/png")
+    ) { uri ->
+        uri?.let {
+            try {
+                context.contentResolver.openOutputStream(it)?.use { stream ->
+                    viewModel.exportPngCard(context, stream)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -143,7 +157,7 @@ fun CardEditorScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Haven Card Studio",
+                                text = "Haven Card Studio v2.0",
                                 color = HavenTextPrimary,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
@@ -180,7 +194,17 @@ fun CardEditorScreen(
                         ) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Import Card")
+                            Text("Open Card")
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = { saveLauncher.launch("${card.name.ifBlank { "character" }}.png") },
+                            colors = ButtonDefaults.buttonColors(containerColor = HavenPurplePrimary, contentColor = Color.White),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Save PNG")
                         }
                     }
                 }
@@ -194,16 +218,16 @@ fun CardEditorScreen(
                 )
             }
 
+            // Main Editor Body
             if (isTablet) {
-                // Tablet Split-Pane Layout
+                // Adaptive Tablet Dual-Pane Layout (Sticky Left Avatar/Actions Sidebar + Expandable Right Tabbed Editor)
                 Row(modifier = Modifier.fillMaxSize()) {
-                    // Left Pane: Sticky Card Preview Sidebar (340dp)
+                    // Left Sidebar (340dp width)
                     Surface(
+                        color = HavenSurfaceDark.copy(alpha = 0.82f),
                         modifier = Modifier
                             .width(340.dp)
                             .fillMaxHeight(),
-                        color = HavenSurfaceDark.copy(alpha = 0.88f),
-                        tonalElevation = 4.dp,
                         border = androidx.compose.foundation.BorderStroke(1.dp, HavenBorderDark)
                     ) {
                         Column(
@@ -213,30 +237,32 @@ fun CardEditorScreen(
                                 .verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("Live Card Preview", color = HavenTextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            // Large Circular Hero Avatar Frame (Matching Haven Tablet UI)
+                            // Circular Hero Avatar Frame
                             Box(
                                 modifier = Modifier
                                     .size(180.dp)
                                     .clip(CircleShape)
                                     .background(HavenSurfaceVariantDark)
-                                    .border(3.dp, HavenPurplePrimary, CircleShape)
+                                    .border(2.dp, HavenPurplePrimary, CircleShape)
                                     .clickable { imagePickerLauncher.launch("image/*") },
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (avatarBitmap != null) {
                                     Image(
                                         bitmap = avatarBitmap!!.asImageBitmap(),
-                                        contentDescription = "Avatar",
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentScale = ContentScale.Crop
+                                        contentDescription = "Avatar Preview",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
                                     )
                                 } else {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = HavenPurpleSecondary, modifier = Modifier.size(40.dp))
-                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Icon(
+                                            imageVector = Icons.Default.AddAPhoto,
+                                            contentDescription = null,
+                                            tint = HavenPurpleSecondary,
+                                            modifier = Modifier.size(36.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
                                         Text("Tap to Pick Image", color = HavenTextSecondary, fontSize = 11.sp)
                                     }
                                 }
@@ -304,10 +330,14 @@ fun CardEditorScreen(
                             .fillMaxSize()
                             .padding(16.dp)
                     ) {
-                        PrimaryTabRow(
+                        xyz.ssfdre38.haven.cardstudio.ui.tabs.CardHealthAuditor(card = card)
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        PrimaryScrollableTabRow(
                             selectedTabIndex = selectedTab,
                             containerColor = HavenSurfaceDark.copy(alpha = 0.88f),
-                            contentColor = HavenPurplePrimary
+                            contentColor = HavenPurplePrimary,
+                            edgePadding = 8.dp
                         ) {
                             tabs.forEachIndexed { index, title ->
                                 Tab(
@@ -336,14 +366,24 @@ fun CardEditorScreen(
                                 1 -> PersonalitySection(card, viewModel)
                                 2 -> GreetingsSection(card, viewModel)
                                 3 -> HavenSpecSection(card, viewModel)
-                                4 -> AiStudioSection(card, viewModel, serverUrl, token)
+                                4 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.VoiceSamplerTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
+                                5 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.OutfitGalleryTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
+                                6 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.WorldbookEditorTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } })
+                                7 -> AiStudioSection(card, viewModel, serverUrl, token)
                             }
                         }
                     }
                 }
             } else {
                 // Phone Single-Pane Layout
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp)
+                ) {
+                    xyz.ssfdre38.haven.cardstudio.ui.tabs.CardHealthAuditor(card = card)
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     PrimaryScrollableTabRow(
                         selectedTabIndex = selectedTab,
                         containerColor = HavenSurfaceDark.copy(alpha = 0.88f),
@@ -365,10 +405,11 @@ fun CardEditorScreen(
                         }
                     }
 
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(16.dp)
                             .verticalScroll(rememberScrollState())
                     ) {
                         when (selectedTab) {
@@ -376,7 +417,10 @@ fun CardEditorScreen(
                             1 -> PersonalitySection(card, viewModel)
                             2 -> GreetingsSection(card, viewModel)
                             3 -> HavenSpecSection(card, viewModel)
-                            4 -> AiStudioSection(card, viewModel, serverUrl, token)
+                            4 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.VoiceSamplerTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
+                            5 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.OutfitGalleryTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
+                            6 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.WorldbookEditorTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } })
+                            7 -> AiStudioSection(card, viewModel, serverUrl, token)
                         }
                     }
                 }

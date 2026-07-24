@@ -136,4 +136,64 @@ object HavenApiClient {
             Result.failure(e)
         }
     }
+
+    suspend fun fetchVoices(
+        serverUrl: String,
+        token: String
+    ): Result<List<xyz.ssfdre38.haven.cardstudio.data.model.KokoroVoice>> = withContext(Dispatchers.IO) {
+        try {
+            val url = "${serverUrl.trimEnd('/')}/api/tts/voices"
+            val reqBuilder = Request.Builder().url(url).get()
+            if (token.isNotBlank()) reqBuilder.addHeader("Authorization", "Bearer $token")
+            client.newCall(reqBuilder.build()).execute().use { response ->
+                if (!response.isSuccessful) return@withContext Result.failure(Exception("HTTP ${response.code}"))
+                val respStr = response.body?.string() ?: ""
+                val jsonArr = if (respStr.trim().startsWith("[")) org.json.JSONArray(respStr) else JSONObject(respStr).optJSONArray("voices") ?: org.json.JSONArray()
+                val list = mutableListOf<xyz.ssfdre38.haven.cardstudio.data.model.KokoroVoice>()
+                for (i in 0 until jsonArr.length()) {
+                    val obj = jsonArr.getJSONObject(i)
+                    list.add(
+                        xyz.ssfdre38.haven.cardstudio.data.model.KokoroVoice(
+                            id = obj.optString("id", obj.optString("name", "af_sarah")),
+                            name = obj.optString("name", obj.optString("id", "Sarah")),
+                            type = obj.optString("type", "kokoro")
+                        )
+                    )
+                }
+                Result.success(list)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun speakSample(
+        serverUrl: String,
+        token: String,
+        voiceId: String,
+        text: String,
+        outputFile: File
+    ): Result<File> = withContext(Dispatchers.IO) {
+        try {
+            val url = "${serverUrl.trimEnd('/')}/api/tts/speak"
+            val requestBodyJson = JSONObject().apply {
+                put("voice", voiceId)
+                put("text", text)
+            }.toString()
+
+            val reqBuilder = Request.Builder()
+                .url(url)
+                .post(requestBodyJson.toRequestBody(JSON_MEDIA_TYPE))
+            if (token.isNotBlank()) reqBuilder.addHeader("Authorization", "Bearer $token")
+
+            client.newCall(reqBuilder.build()).execute().use { response ->
+                if (!response.isSuccessful) return@withContext Result.failure(Exception("HTTP ${response.code}"))
+                val bytes = response.body?.bytes() ?: return@withContext Result.failure(Exception("Empty audio body"))
+                outputFile.writeBytes(bytes)
+                Result.success(outputFile)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

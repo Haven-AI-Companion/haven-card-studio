@@ -2,7 +2,52 @@ package xyz.ssfdre38.haven.cardstudio.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
+
+@Serializable
+data class KokoroVoice(
+    val id: String = "af_sarah",
+    val name: String = "Sarah (Female, Kokoro)",
+    val type: String = "kokoro"
+)
+
+@Serializable
+data class WorldbookEntry(
+    val id: String = java.util.UUID.randomUUID().toString(),
+    val keys: List<String> = emptyList(),
+    val content: String = "",
+    val enabled: Boolean = true,
+    @SerialName("insertion_order") val insertionOrder: Int = 10,
+    val selective: Boolean = false
+)
+
+@Serializable
+data class CharacterBook(
+    val name: String = "",
+    val entries: List<WorldbookEntry> = emptyList()
+)
+
+@Serializable
+data class OutfitItem(
+    val id: String = java.util.UUID.randomUUID().toString(),
+    val name: String = "Default Casual",
+    val description: String = "casual attire",
+    val location: String = "cozy room",
+    @SerialName("clothing_state") val clothingState: String = "dressed",
+    @SerialName("portrait_url") val portraitUrl: String? = null
+)
+
+@Serializable
+data class HavenCardExtensions(
+    val voiceId: String = "af_sarah",
+    val outfit: String = "casual attire",
+    val location: String = "cozy room",
+    val mood: String = "smiling",
+    @SerialName("clothing_state") val clothingState: String = "dressed",
+    @SerialName("body_type") val bodyType: String = "",
+    @SerialName("vrm_model_path") val vrmModelPath: String = "",
+    val outfits: List<OutfitItem> = emptyList(),
+    @SerialName("character_book") val characterBook: CharacterBook = CharacterBook()
+)
 
 @Serializable
 data class TavernCardV2(
@@ -20,17 +65,6 @@ data class TavernCardV2(
     val creator: String = "",
     @SerialName("character_version") val characterVersion: String = "1.0.0",
     val extensions: HavenCardExtensions = HavenCardExtensions()
-)
-
-@Serializable
-data class HavenCardExtensions(
-    val voiceId: String = "en_US-amy-medium",
-    val outfit: String = "casual attire",
-    val location: String = "cozy room",
-    val mood: String = "smiling",
-    @SerialName("clothing_state") val clothingState: String = "dressed",
-    @SerialName("body_type") val bodyType: String = "",
-    @SerialName("vrm_model_path") val vrmModelPath: String = ""
 )
 
 @Serializable

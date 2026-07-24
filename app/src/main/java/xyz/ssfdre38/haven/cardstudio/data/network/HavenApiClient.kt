@@ -39,23 +39,23 @@ object HavenApiClient {
         promptInstruction: String
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
-            val url = "${serverUrl.trimEnd('/')}/api/chat"
+            val url = "${serverUrl.trimEnd('/')}/api/cardstudio/draft"
             val requestBodyJson = JSONObject().apply {
-                put("prompt", promptInstruction)
-                put("model", null)
+                put("field", "content")
+                put("concept", promptInstruction)
             }.toString()
 
-            val request = Request.Builder()
+            val reqBuilder = Request.Builder()
                 .url(url)
                 .post(requestBodyJson.toRequestBody(JSON_MEDIA_TYPE))
-                .addHeader("Authorization", "Bearer $token")
-                .build()
+            if (token.isNotBlank()) reqBuilder.addHeader("Authorization", "Bearer $token")
 
-            client.newCall(request).execute().use { response ->
+            client.newCall(reqBuilder.build()).execute().use { response ->
                 if (!response.isSuccessful) return@withContext Result.failure(Exception("HTTP ${response.code}"))
                 val text = response.body?.string() ?: ""
-                val cleanedText = text.replace("<\\s*thought\\s*>(.*?)<\\s*/\\s*thought\\s*>".toRegex(RegexOption.DOT_MATCHES_ALL), "").trim()
-                Result.success(cleanedText)
+                val jsonObj = JSONObject(text)
+                val cleanText = jsonObj.optString("text", text).replace("<\\s*thought\\s*>(.*?)<\\s*/\\s*thought\\s*>".toRegex(RegexOption.DOT_MATCHES_ALL), "").trim()
+                Result.success(cleanText)
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -68,7 +68,7 @@ object HavenApiClient {
         description: String
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
-            val url = "${serverUrl.trimEnd('/')}/api/tools/execute"
+            val url = "${serverUrl.trimEnd('/')}/api/cardstudio/portrait"
             val argsObj = JSONObject().apply {
                 put("description", description)
             }
@@ -77,13 +77,12 @@ object HavenApiClient {
                 put("arguments", argsObj)
             }.toString()
 
-            val request = Request.Builder()
+            val reqBuilder = Request.Builder()
                 .url(url)
                 .post(requestBodyJson.toRequestBody(JSON_MEDIA_TYPE))
-                .addHeader("Authorization", "Bearer $token")
-                .build()
+            if (token.isNotBlank()) reqBuilder.addHeader("Authorization", "Bearer $token")
 
-            client.newCall(request).execute().use { response ->
+            client.newCall(reqBuilder.build()).execute().use { response ->
                 if (!response.isSuccessful) return@withContext Result.failure(Exception("HTTP ${response.code}"))
                 val respStr = response.body?.string() ?: ""
                 val jsonResp = JSONObject(respStr)

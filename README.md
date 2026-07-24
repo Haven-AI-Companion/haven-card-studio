@@ -25,6 +25,16 @@ It seamlessly integrates with [Haven AI Companion Server](https://github.com/Hav
 - 🤖 **AI Assist Studio (Powered by Haven Server)**
   - **AI Content Drafter**: Enter a 1-sentence character concept and let AI draft the Personality, Scenario, Opening Greeting, or System Prompt.
   - **AI Portrait Studio**: Generate custom 2D portrait artwork directly via Stable Diffusion (`generate_portrait`) on `haven-server`.
+- 🎙️ **Kokoro TTS Voice & Tone Sampler (v2.0)**
+  - Query Kokoro AI voice models (`af_sarah`, `bf_emma`, `am_adam`) from Haven Server and listen to live audio sample greetings.
+  - Save selected voice model directly into the character card metadata.
+- 👗 **Multi-Outfit & Scene Gallery Studio (v2.0)**
+  - Manage multiple outfit states (`Casual`, `Formal`, `Sleepwear`, `Swimwear`) and locations.
+  - 1-tap SD artwork generation for every outfit state via `sd-server`.
+- 📖 **SillyTavern Worldbook & Lorebook Editor (v2.0)**
+  - Create and attach keyword-triggered lore entries embedded inside the `character_book` JSON chunk.
+- 🩺 **Smart Card Health & Token Optimizer (v2.0)**
+  - Real-time token budget auditor tuned specifically for **Haven Chat v3.0.3**.
 - 🏷️ **Tags & Category Manager**: Interactive input chips for managing character tags and genres.
 - 🚀 **1-Tap Haven Deploy**: Push created cards directly to your local or NetBird-connected `haven-server` instance without manual file transfers.
 

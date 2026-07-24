@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.focus.FocusRequester
@@ -184,7 +185,7 @@ fun CardEditorScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = if (isTablet) 12.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -193,26 +194,27 @@ fun CardEditorScreen(
                             imageVector = Icons.Default.Brush,
                             contentDescription = null,
                             tint = HavenPurplePrimary,
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(if (isTablet) 28.dp else 22.dp)
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "Haven Card Studio v2.1.0",
+                                text = if (isTablet) "Haven Card Studio v2.1.0" else "Card Studio v2.1.0",
                                 color = HavenTextPrimary,
-                                fontSize = 18.sp,
+                                fontSize = if (isTablet) 18.sp else 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
-                            Text(
-                                text = if (isTablet) "Tablet Split-Pane Studio • Haven Theme" else "Tavern V2/V3 Character Studio",
-                                color = HavenPurpleSecondary,
-                                fontSize = 12.sp
-                            )
+                            if (isTablet) {
+                                Text(
+                                    text = "Tablet Split-Pane Studio • Haven Theme",
+                                    color = HavenPurpleSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Token Badge
                         Surface(
                             color = HavenSurfaceVariantDark.copy(alpha = 0.85f),
                             shape = RoundedCornerShape(16.dp),
@@ -221,31 +223,46 @@ fun CardEditorScreen(
                             Text(
                                 text = "~$tokenCount tokens",
                                 color = HavenPurpleSecondary,
-                                fontSize = 12.sp,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Button(
-                            onClick = { filePickerLauncher.launch("*/*") },
-                            colors = ButtonDefaults.buttonColors(containerColor = HavenSurfaceVariantDark.copy(alpha = 0.85f), contentColor = HavenPurpleSecondary),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, HavenBorderDark),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Open Card")
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Button(
-                            onClick = { saveLauncher.launch("${card.name.ifBlank { "character" }}.png") },
-                            colors = ButtonDefaults.buttonColors(containerColor = HavenPurplePrimary, contentColor = Color.White),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Save PNG")
+                        Spacer(modifier = Modifier.width(6.dp))
+                        if (isTablet) {
+                            Button(
+                                onClick = { filePickerLauncher.launch("*/*") },
+                                colors = ButtonDefaults.buttonColors(containerColor = HavenSurfaceVariantDark.copy(alpha = 0.85f), contentColor = HavenPurpleSecondary),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, HavenBorderDark),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Open Card")
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = { saveLauncher.launch("${card.name.ifBlank { "character" }}.png") },
+                                colors = ButtonDefaults.buttonColors(containerColor = HavenPurplePrimary, contentColor = Color.White),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Save PNG")
+                            }
+                        } else {
+                            IconButton(
+                                onClick = { filePickerLauncher.launch("*/*") },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(Icons.Default.FolderOpen, contentDescription = "Open", tint = HavenPurpleSecondary)
+                            }
+                            IconButton(
+                                onClick = { saveLauncher.launch("${card.name.ifBlank { "character" }}.png") },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(Icons.Default.Save, contentDescription = "Save", tint = HavenPurplePrimary)
+                            }
                         }
                     }
                 }
@@ -259,11 +276,8 @@ fun CardEditorScreen(
                 )
             }
 
-            // Main Editor Body
             if (isTablet) {
-                // Adaptive Tablet Dual-Pane Layout (Sticky Left Avatar/Actions Sidebar + Expandable Right Tabbed Editor)
                 Row(modifier = Modifier.fillMaxSize()) {
-                    // Left Sidebar (340dp width)
                     Surface(
                         color = HavenSurfaceDark.copy(alpha = 0.82f),
                         modifier = Modifier
@@ -278,7 +292,6 @@ fun CardEditorScreen(
                                 .verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            // Circular Hero Avatar Frame
                             Box(
                                 modifier = Modifier
                                     .size(180.dp)
@@ -321,39 +334,23 @@ fun CardEditorScreen(
                                 color = HavenTextSecondary,
                                 fontSize = 12.sp
                             )
-
-                            Spacer(modifier = Modifier.height(16.dp))
-                            HorizontalDivider(color = HavenBorderDark)
                             Spacer(modifier = Modifier.height(16.dp))
 
-                            // Action Buttons
                             Button(
                                 onClick = { imagePickerLauncher.launch("image/*") },
+                                modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = HavenSurfaceVariantDark, contentColor = HavenTextPrimary),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, HavenBorderDark),
-                                modifier = Modifier.fillMaxWidth()
+                                border = androidx.compose.foundation.BorderStroke(1.dp, HavenBorderDark)
                             ) {
-                                Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Change Avatar Image")
                             }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Button(
-                                onClick = { viewModel.generateAvatarArtwork(serverUrl, token, card.description) },
-                                colors = ButtonDefaults.buttonColors(containerColor = HavenPurpleDark, contentColor = Color.White),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("AI Portrait Studio")
-                            }
-
                             Spacer(modifier = Modifier.height(8.dp))
                             Button(
                                 onClick = { viewModel.deployToHavenServer(serverUrl, token) },
-                                colors = ButtonDefaults.buttonColors(containerColor = HavenPurplePrimary, contentColor = Color.White),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = HavenPurplePrimary, contentColor = Color.White)
                             ) {
                                 Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -362,10 +359,8 @@ fun CardEditorScreen(
                         }
                     }
 
-                    // Vertical Divider
                     VerticalDivider(color = HavenBorderDark)
 
-                    // Right Pane: Editor Content
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -416,20 +411,16 @@ fun CardEditorScreen(
                     }
                 }
             } else {
-                // Phone Single-Pane Layout
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(12.dp)
+                        .padding(8.dp)
                 ) {
-                    xyz.ssfdre38.haven.cardstudio.ui.tabs.CardHealthAuditor(card = card)
-                    Spacer(modifier = Modifier.height(8.dp))
-
                     PrimaryScrollableTabRow(
                         selectedTabIndex = selectedTab,
                         containerColor = HavenSurfaceDark.copy(alpha = 0.88f),
                         contentColor = HavenPurplePrimary,
-                        edgePadding = 12.dp
+                        edgePadding = 8.dp
                     ) {
                         tabs.forEachIndexed { index, title ->
                             Tab(
@@ -446,7 +437,7 @@ fun CardEditorScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Surface(
                         color = HavenSurfaceDark.copy(alpha = 0.75f),
@@ -460,6 +451,57 @@ fun CardEditorScreen(
                                 .padding(12.dp)
                                 .verticalScroll(rememberScrollState())
                         ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(HavenSurfaceVariantDark.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .border(1.dp, HavenBorderDark, RoundedCornerShape(12.dp))
+                                    .padding(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(CircleShape)
+                                        .background(HavenSurfaceVariantDark)
+                                        .border(2.dp, HavenPurplePrimary, CircleShape)
+                                        .clickable { imagePickerLauncher.launch("image/*") },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (avatarBitmap != null) {
+                                        Image(
+                                            bitmap = avatarBitmap!!.asImageBitmap(),
+                                            contentDescription = "Avatar Preview",
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    } else {
+                                        Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = HavenPurpleSecondary, modifier = Modifier.size(24.dp))
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = card.name.ifBlank { "Unnamed Character" },
+                                        color = HavenTextPrimary,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 16.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "Tap circle to change face • v${card.characterVersion}",
+                                        color = HavenPurpleSecondary,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            xyz.ssfdre38.haven.cardstudio.ui.tabs.CardHealthAuditor(card = card)
+                            Spacer(modifier = Modifier.height(12.dp))
+
                             when (selectedTab) {
                                 0 -> BasicInfoSection(card, avatarBitmap, viewModel) { imagePickerLauncher.launch("image/*") }
                                 1 -> PersonalitySection(card, viewModel)

@@ -27,6 +27,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.PointerIcon
 import xyz.ssfdre38.haven.cardstudio.theme.*
 import xyz.ssfdre38.haven.cardstudio.ui.CardStudioViewModel
 
@@ -78,6 +89,7 @@ fun CardEditorScreen(
 
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Basic Info", "Personality & Story", "Greetings", "Haven Spec", "Voice Studio", "Outfit Gallery", "Lorebook", "AI Studio")
+    val focusRequester = remember { FocusRequester() }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -114,10 +126,39 @@ fun CardEditorScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(HavenDarkBackground)
+            .focusRequester(focusRequester)
+            .focusable()
+            .onPreviewKeyEvent { keyEvent ->
+                if (keyEvent.type == KeyEventType.KeyDown && keyEvent.isCtrlPressed) {
+                    when (keyEvent.key) {
+                        Key.S -> {
+                            saveLauncher.launch("${card.name.ifBlank { "character" }}.png")
+                            true
+                        }
+                        Key.O -> {
+                            filePickerLauncher.launch("*/*")
+                            true
+                        }
+                        Key.One -> { selectedTab = 0; true }
+                        Key.Two -> { selectedTab = 1; true }
+                        Key.Three -> { selectedTab = 2; true }
+                        Key.Four -> { selectedTab = 3; true }
+                        Key.Five -> { selectedTab = 4; true }
+                        Key.Six -> { selectedTab = 5; true }
+                        Key.Seven -> { selectedTab = 6; true }
+                        Key.Eight -> { selectedTab = 7; true }
+                        else -> false
+                    }
+                } else false
+            }
     ) {
         val isTablet = maxWidth >= 720.dp
 

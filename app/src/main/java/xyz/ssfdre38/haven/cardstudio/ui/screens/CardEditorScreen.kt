@@ -198,7 +198,7 @@ fun CardEditorScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Haven Card Studio v2.0",
+                                text = "Haven Card Studio v2.1.0",
                                 color = HavenTextPrimary,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
@@ -448,20 +448,28 @@ fun CardEditorScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                    Surface(
+                        color = HavenSurfaceDark.copy(alpha = 0.75f),
+                        shape = RoundedCornerShape(16.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, HavenBorderDark),
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        when (selectedTab) {
-                            0 -> BasicInfoSection(card, avatarBitmap, viewModel) { imagePickerLauncher.launch("image/*") }
-                            1 -> PersonalitySection(card, viewModel)
-                            2 -> GreetingsSection(card, viewModel)
-                            3 -> HavenSpecSection(card, viewModel)
-                            4 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.VoiceSamplerTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
-                            5 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.OutfitGalleryTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
-                            6 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.WorldbookEditorTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } })
-                            7 -> AiStudioSection(card, viewModel, serverUrl, token)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(12.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            when (selectedTab) {
+                                0 -> BasicInfoSection(card, avatarBitmap, viewModel) { imagePickerLauncher.launch("image/*") }
+                                1 -> PersonalitySection(card, viewModel)
+                                2 -> GreetingsSection(card, viewModel)
+                                3 -> HavenSpecSection(card, viewModel)
+                                4 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.VoiceSamplerTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
+                                5 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.OutfitGalleryTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } }, serverUrl = serverUrl, token = token)
+                                6 -> xyz.ssfdre38.haven.cardstudio.ui.tabs.WorldbookEditorTab(card = card, onCardUpdated = { newCard -> viewModel.updateCard { newCard } })
+                                7 -> AiStudioSection(card, viewModel, serverUrl, token)
+                            }
                         }
                     }
                 }
